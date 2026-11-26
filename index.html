@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Note de frais &amp; IK</title>
+<meta name="description" content="Note de frais mensuelle et indemnités kilométriques. Données conservées uniquement sur l'appareil.">
+<meta name="theme-color" content="#1f6b52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Note de frais">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><small id="h-soc">Note de frais mensuelle</small>Note de frais &amp; indemnités kilométriques</h1>
+    <div class="actions">
+      <span class="status" id="status" aria-live="polite"><i></i><span>Chargement…</span></span>
+      <button type="button" id="btnBackup" title="Télécharger la sauvegarde du profil affiché, justificatifs compris (fichier .json)">Sauvegarder le profil</button>
+      <button type="button" id="btnRestore" title="Recharger la sauvegarde .json d'un profil">Restaurer un profil</button>
+      <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+      <button type="button" id="btnInstall" hidden title="Installer l'outil comme une application (PC, téléphone)">Installer</button>
+      <button type="button" id="btnSettings" title="Couleur, logo, natures, e-mail, compression, barèmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Paramètres</button>
+      <button type="button" class="danger" id="btnReset" title="Effacer toutes les données enregistrées dans ce navigateur (tous les profils, leurs réglages, mois et justificatifs)"><span>Réinitialiser</span></button>
+      <button class="primary" id="btnPdf" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimer en PDF</button>
+      <button class="primary" id="btnMail" type="button" title="Génère le PDF du mois et un brouillon d'e-mail (PDF joint) à l'adresse indiquée dans Paramètres">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+        Envoyer PDF par mail</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="h-id">
+    <h2 id="h-id" hidden>Identité et véhicule</h2>
+    <div class="profrow">
+      <div class="field"><label for="f-prof">Profil (prénom nom)</label><select id="f-prof"></select></div>
+      <button type="button" id="btnProfNew" title="Créer un profil vierge">+ Nouveau profil</button>
+      <button type="button" class="danger" id="btnProfDel" title="Supprimer ce profil, ses mois et ses justificatifs"><span>Supprimer ce profil</span></button>
+    </div>
+    <div class="form">
+      <div class="field span-all"><label for="f-societe">Société</label><input id="f-societe" autocomplete="organization" placeholder="Raison sociale de l'entreprise"></div>
+      <div class="field"><label for="f-mo">Mois / année</label><div class="ym" id="f-month"><select id="f-mo" aria-label="Mois"></select><select id="f-yr" aria-label="Année"></select></div></div>
+      <div class="field half"><label for="f-nom">Nom</label><input id="f-nom" autocomplete="family-name"></div>
+      <div class="field half"><label for="f-prenom">Prénom</label><input id="f-prenom" autocomplete="given-name"></div>
+      <div class="field"><label for="f-modele">Modèle du véhicule</label><input id="f-modele" placeholder="ex. Peugeot 308"></div>
+      <div class="field"><label for="f-veh">Véhicule (barème)</label><select id="f-veh"></select></div>
+      <div class="field"><span class="lbl" id="l-ev">Véhicule 100 % électrique</span>
+        <div class="seg" role="group" aria-labelledby="l-ev"><button type="button" data-ev="0">Non</button><button type="button" data-ev="1">Oui</button></div></div>
+      <div class="field span-2"><span class="lbl" id="l-tr">Km annuels estimés</span>
+        <div class="seg" role="group" aria-labelledby="l-tr"><button type="button" data-tr="1"></button><button type="button" data-tr="2"></button><button type="button" data-tr="3"></button></div></div>
+      <div class="field" id="w-nbmois" hidden><label for="f-nbmois">Nombre de mois couverts</label><input id="f-nbmois" type="number" min="1" max="12" step="1" value="1"></div>
+    </div>
+    <div class="rate" id="rate"></div>
+  </section>
+
+  <section aria-labelledby="h-lines" class="block">
+    <div class="below">
+      <h2 id="h-lines">Dépenses du mois</h2>
+      <span class="kbd"><kbd>Entrée</kbd> ligne suivante · <kbd>Tab</kbd> colonne suivante · date : tapez <kbd>05</kbd> pour le 05 du mois choisi</span>
+      <span class="kbd k-mob">date : tapez <kbd>05</kbd> pour le 05 du mois choisi</span>
+    </div>
+
+    <div class="sub">
+      <div class="subhead"><h3>Indemnités kilométriques</h3><span class="pill" id="pillIk"></span></div>
+      <div class="tablebox">
+        <table class="grid" id="t-trips">
+          <colgroup><col class="c-idx"><col class="c-date"><col><col><col class="c-km"><col class="c-ops"></colgroup>
+          <thead><tr><th>#</th><th>Date</th><th>Client (lieu)</th><th>Objet de la dépense</th><th class="num">Km</th><th><span hidden>Actions</span></th></tr></thead>
+          <tbody data-list="trips"></tbody>
+          <tfoot id="foot-trips"></tfoot>
+        </table>
+      </div>
+      <div><button type="button" data-add="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter un trajet</button></div>
+    </div>
+
+    <div class="sub">
+      <div class="subhead"><h3>Autres dépenses</h3><span class="pill" id="pillExp"></span></div>
+      <div class="tablebox">
+        <table class="grid" id="t-exp">
+          <colgroup><col class="c-idx"><col class="c-date"><col><col class="c-nat"><col class="c-ttc"><col class="c-tva"><col class="c-ht"><col class="c-ops"></colgroup>
+          <thead><tr><th>#</th><th>Date</th><th>Description, invitation</th><th>Nature</th><th class="num">Montant TTC</th><th class="num">Dont TVA*</th><th class="num">HT</th><th><span hidden>Actions</span></th></tr></thead>
+          <tbody data-list="expenses"></tbody>
+          <tfoot id="foot-exp"></tfoot>
+        </table>
+      </div>
+      <div><button type="button" data-add="expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une dépense</button></div>
+    </div>
+
+    <div class="below end">
+      <button type="button" class="danger" id="btnClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span>Vider ce mois</span></button>
+    </div>
+  </section>
+
+  <section class="summary">
+    <div class="panel">
+      <h2>Récapitulatif</h2>
+      <div class="tablebox flat"><table class="recapnat" id="recapNat"></table></div>
+      <dl class="recap" id="recap"></dl>
+      <div class="total"><span>Total à rembourser</span><strong id="grand">0,00 €</strong></div>
+    </div>
+    <div class="panel stack">
+      <h2>Règles de calcul</h2>
+      <p class="note">Les IK sont calculées par défaut sur la tranche la plus haute (&gt; 20 000 km/an pour une auto, &gt; 6 000 km/an pour une moto ou un scooter), la moins avantageuse ; une régularisation à la hausse reste possible en fin d'exercice.</p>
+      <p class="note">* TVA récupérable uniquement lors d'invitation client et figurant sur la note. Le HT est calculé : TTC − TVA.</p>
+      <p class="note">Justificatifs : trombone en bout de ligne, ou glisser-déposer un fichier sur la ligne. Images et PDF sont convertis en JPEG compressés (un fichier par page) puis ajoutés en annexe du PDF, avec un renvoi J1, J2… dans la colonne « PJ ».</p>
+      <details><summary>Barème kilométrique applicable</summary>
+        <div class="scroll-x"><table class="bareme" id="bareme"></table></div>
+        <p class="note mt8" id="barApplied"></p>
+        <p class="note mt8" id="barNote"></p>
+              </details>
+      <details><summary>Mois enregistrés</summary><div id="months" class="note mt8"></div></details>
+    </div>
+  </section>
+</div>
+
+<dialog class="settings" id="dlgSettings" aria-labelledby="dlgTitle">
+  <form method="dialog" class="dlg" id="formSettings" novalidate>
+    <div class="dlg-head"><div class="dlg-title"><h2 id="dlgTitle">Paramètres</h2>
+      <span class="info" id="infoBtn" tabindex="0" role="button" aria-label="Informations de contact" aria-describedby="infoTip">ⓘ<span class="tip" role="tooltip" id="infoTip"><span id="infoText"></span> <a id="infoMail" href="#"></a></span></span>
+      <span class="note" id="dlgProf"></span></div>
+      <button type="button" class="icon" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="dlg-body">
+      <section aria-labelledby="h-look">
+        <h3 id="h-look">Couleur et logo <small class="tag">profil</small></h3>
+        <div class="addrow bottom">
+          <div class="field f-auto"><label for="s-color">Couleur</label><input type="color" id="s-color" value="#1f6b52"></div>
+          <div class="field f-150"><label for="s-colorhex">Code hexadécimal</label><input id="s-colorhex" maxlength="7" placeholder="#1f6b52" autocomplete="off" spellcheck="false"></div>
+          <button type="button" id="colorReset">Couleur par défaut</button>
+        </div>
+        <div class="logo-row">
+          <div class="logo-prev" id="logoPrev"><span>Aucun logo</span></div>
+          <div class="actions">
+            <button type="button" id="logoPick">Charger un logo</button>
+            <button type="button" class="danger" id="logoDel">Retirer le logo</button>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          </div>
+        </div>
+        <p class="note">Couleur, logo, natures, e-mail et compression sont propres au profil affiché et inclus dans sa sauvegarde. La couleur s'applique à l'outil et au PDF. Le logo (PNG, JPG, WebP ou SVG) est placé en haut à droite de la première page du PDF, dans un cadre de 45 × 18 mm maximum.</p>
+      </section>
+      <section aria-labelledby="h-nat">
+        <h3 id="h-nat">Liste « Nature » des autres dépenses <small class="tag">profil</small></h3>
+        <ul class="natlist" id="natList"></ul>
+        <div class="addrow"><input id="natNew" placeholder="Nouvelle nature, ex. Carburant" maxlength="40" aria-label="Nouvelle nature"><button type="button" id="natAdd">Ajouter</button></div>
+        <p class="note">La liste est classée par ordre alphabétique. Retirer une nature ne modifie pas les dépenses déjà saisies : elles gardent leur nature et restent regroupées sous ce nom.</p>
+      </section>
+      <section aria-labelledby="h-mail">
+        <h3 id="h-mail">Envoi par e-mail <small class="tag">profil</small></h3>
+        <div class="field narrow"><label for="s-email" id="l-email">Adresse mail du destinataire</label><input id="s-email" type="email" inputmode="email" autocomplete="email" placeholder="ex. comptabilite@entreprise.fr" spellcheck="false"></div>
+        <p class="note">Utilisée par « Envoyer PDF par mail ». Plusieurs adresses possibles, séparées par une virgule.</p>
+      </section>
+      <section aria-labelledby="h-just">
+        <h3 id="h-just">Justificatifs <small class="tag">profil</small></h3>
+        <div class="field narrow"><label for="s-attq">Compression standard des nouveaux justificatifs</label><select id="s-attq"></select></div>
+        <p class="note" id="attUsage"></p>
+        <p class="note">Chaque page est convertie en JPEG et réduite jusqu'à la taille cible (valeur maximale visée : une page très dense peut la dépasser, car la résolution ne descend jamais sous le seuil de lisibilité, environ 120 dpi en Moyenne et 150 dpi en Faible sur une page A4). Les justificatifs déjà enregistrés ne sont pas recompressés.</p>
+      </section>
+      <section aria-labelledby="h-bar">
+        <div class="barhead">
+          <h3 id="h-bar">Barèmes kilométriques</h3>
+          <div class="barnav">
+            <button type="button" class="iconbtn" id="barPrev" title="Barème précédent" aria-label="Barème précédent">‹</button>
+            <select id="barSel" aria-label="Choisir un barème"></select>
+            <button type="button" class="iconbtn" id="barNext" title="Barème suivant" aria-label="Barème suivant">›</button>
+          </div>
+        </div>
+        <p class="note" id="barPeriod"></p>
+        <div class="scroll-x"><table class="bar-edit ro" id="barEdit"></table></div>
+        <p class="note">Tranches : automobiles 0 – 5 000 km, 5 001 – 20 000 km, au-delà de 20 000 km ; motos et scooters 0 – 3 000 km, 3 001 – 6 000 km, au-delà de 6 000 km. Tranche 2 : (d × taux) + forfait annuel, mensualisé selon le nombre de mois couverts.</p>
+        <p class="note" id="evNote"></p>
+        <p class="note" id="barSrc"></p>
+        <p class="note">Barèmes publics, communs à tous les utilisateurs et mis à jour avec l'application (consultation seule). Le barème appliqué à une note de frais est celui en vigueur au 1<sup>er</sup> jour du mois choisi.</p>
+      </section>
+      <section aria-labelledby="h-app">
+        <h3 id="h-app">Application</h3>
+        <p class="note" id="appInfo"></p>
+        <div class="actions"><button type="button" id="btnInstall2" hidden>Installer l'application</button><button type="button" id="btnUpdate">Rechercher une mise à jour</button></div>
+        <p class="note">Sur iPhone / iPad : ouvrez l'outil dans Safari, bouton Partager puis « Sur l'écran d'accueil ». Les données restent dans ce navigateur (ou dans l'application installée) : pensez à « Sauvegarder le profil » régulièrement.</p>
+      </section>
+      <p class="err" id="setErr" hidden></p>
+    </div>
+    <div class="dlg-foot"><button type="button" id="dlgCancel">Annuler</button><button type="submit" class="primary" id="dlgSave">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog class="settings" id="dlgAtt" aria-labelledby="attTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="attTitle">Justificatifs</h2><button type="button" class="icon" id="attClose" aria-label="Fermer">✕</button></div>
+    <div class="dlg-body">
+      <p class="note" id="attLine"></p>
+      <figure class="attview" id="attView" hidden>
+        <div class="row"><strong id="attViewName"></strong><span class="actions"><button type="button" id="attViewPrev" aria-label="Page précédente">‹</button><span id="attViewPage" class="note"></span><button type="button" id="attViewNext" aria-label="Page suivante">›</button><button type="button" id="attViewClose">Fermer l'aperçu</button></span></div>
+        <div class="imgbox"><img id="attViewImg" alt=""></div>
+      </figure>
+      <div class="dropzone" id="attDrop">
+        <p>Glissez ici des images (JPG, PNG, WebP…) ou des PDF, ou</p>
+        <button type="button" class="primary" id="attPick">Ajouter un justificatif</button>
+        <input type="file" id="attFile" accept="image/*,application/pdf,.pdf" multiple hidden>
+        <p class="note" id="attProg" aria-live="polite"></p>
+      </div>
+      <ul class="attlist" id="attList"></ul>
+    </div>
+    <div class="dlg-foot"><button type="button" class="primary" id="attDone">Fermer</button></div>
+  </div>
+</dialog>
+
+<dialog class="settings small" id="dlgConf" aria-labelledby="confTitle">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 id="confTitle">Ce profil existe déjà</h2></div>
+    <div class="dlg-body">
+      <p id="confMsg"></p>
+      <div class="field" id="confTargetW"><label for="confTarget">Profil concerné par la fusion</label><select id="confTarget"></select></div>
+      <p class="note"><b>Fusionner</b> : ajoute au profil existant les mois et les lignes absents ; une ligne présente des deux côtés garde sa version actuelle et reçoit les justificatifs manquants. Les champs vides du profil (société, modèle, e-mail) sont complétés.</p>
+      <p class="note"><b>Dupliquer</b> : crée un second profil distinct, marqué « copie », avec le contenu de la sauvegarde.</p>
+    </div>
+    <div class="dlg-foot"><button value="cancel">Annuler</button><button value="dup">Dupliquer</button><button value="merge" class="primary">Fusionner</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn">Annuler</button></div>
+<noscript><p style="padding:16px">JavaScript est nécessaire pour utiliser cet outil.</p></noscript>
+</body>
+</html>

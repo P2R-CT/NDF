@@ -1,0 +1,10 @@
+{
+  "name": "ndf-ik",
+  "private": true,
+  "type": "module",
+  "description": "Note de frais & IK : PWA statique pour GitHub Pages (aucune dépendance à installer)",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
