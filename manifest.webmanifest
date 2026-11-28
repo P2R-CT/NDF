@@ -4,7 +4,7 @@
   "description": "Note de frais mensuelle et indemnités kilométriques. Les données restent sur l'appareil.",
   "lang": "fr",
   "dir": "ltr",
-  "id": "./",
+  "id": "/NDF/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
